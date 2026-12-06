@@ -12,7 +12,7 @@
 main{max-width:800px;margin:28px auto;padding:0 16px 40px}.app{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 12px 36px #17243a12}
 header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:18px}h1{font-size:clamp(23px,4vw,31px);line-height:1.15;margin:0 0 6px}.sub,.muted{color:var(--muted);font-size:14px}.pill{background:#e9efff;color:#244b9b;border-radius:99px;padding:6px 11px;font-size:12px;font-weight:700;white-space:nowrap}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:18px 0}.stat{background:var(--soft);padding:12px;border-radius:13px;min-width:0}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:clamp(19px,3vw,25px);font-variant-numeric:tabular-nums}
-.staffbox{border:1px solid var(--line);border-radius:16px;padding:8px 10px;margin:12px 0 14px;background:#fff;overflow:hidden}.staffbox svg{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none}.prompt{text-align:center;font-weight:700;margin:16px 0 10px;min-height:28px}
+.staffbox{border:1px solid var(--line);border-radius:16px;padding:8px 10px;margin:12px 0 14px;background:#fff;overflow:hidden}.staffbox svg{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none}.prompt{text-align:center;font-weight:700;font-size:20px;margin:16px 0 10px;min-height:28px}
 .answers{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.answers button{padding:13px 6px;font-size:17px;font-weight:700}
 button,select{font:inherit}button{border:1px solid #cbd5e1;background:#fff;color:var(--ink);border-radius:12px;padding:10px 14px;cursor:pointer;transition:.12s}button:hover:not(:disabled){border-color:var(--accent);background:#f5f8ff}button:disabled{opacity:.55;cursor:default}.answers button:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #9bb8ff;outline-offset:2px}
 .primary{background:var(--accent);border-color:var(--accent);color:white;font-weight:700}.primary:hover:not(:disabled){background:#244b9b;color:white}.secondary{background:var(--soft)}
@@ -164,12 +164,12 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
   const p=pool();target=p[Math.floor(Math.random()*p.length)];answered=false;questionStart=performance.now();
   $('answers').innerHTML='';$('nextBtn').disabled=true;$('feedback').className='feedback';
   if($('mode').value==='read'){
-   drawStaff(target,false);$('prompt').textContent='¿Qué nota aparece en el pentagrama?';
+   drawStaff(target,false);$('prompt').textContent=target.name+target.octave;
    $('feedback').textContent='Escuchá la nota y seleccioná su nombre.';
    letters.forEach(name=>{const b=document.createElement('button');b.textContent=name;b.addEventListener('click',()=>answerName(name,b));$('answers').appendChild(b);});
    $('replayBtn').classList.remove('hidden');playNote(target);
   }else{
-   drawStaff(null,true);$('prompt').textContent=`Ubicá ${target.name}${target.octave} en el pentagrama.`;
+   drawStaff(null,true);$('prompt').textContent=target.name+target.octave;
    $('feedback').textContent='Hacé clic o tocá la altura correspondiente en el pentagrama.';
    $('replayBtn').classList.add('hidden');
   }
