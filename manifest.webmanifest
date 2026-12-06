@@ -1,13 +1,9 @@
 {
   "name": "Entrenador de lectura musical",
   "short_name": "Lectura musical",
-  "description": "Entrenamiento de lectura en clave de sol y reconocimiento auditivo.",
   "start_url": "./",
-  "scope": "./",
   "display": "standalone",
   "background_color": "#eef2f7",
   "theme_color": "#18243a",
-  "icons": [
-    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
-  ]
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }
