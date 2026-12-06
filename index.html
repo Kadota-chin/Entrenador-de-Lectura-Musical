@@ -29,7 +29,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
 <section class="app">
 <header>
  <div><h1>Entrenador de lectura musical</h1><div class="sub" id="subtitle">Lectura visual y entrenamiento auditivo</div></div>
- <span class="pill" id="instrumentBadge">PIANO</span>
+ <span class="pill">PIANO</span>
 </header>
 <div class="stats">
  <div class="stat"><span>Tiempo de sesión</span><strong id="elapsed">00:00</strong></div>
@@ -43,8 +43,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
  <button class="primary" id="startBtn">Comenzar sesión</button>
 </div>
 <div id="game" class="hidden">
- <div class="staffbox"><svg id="staff" viewBox="0 0 300 220" role="img" aria-label="Pentagrama interactivo"></svg></div>
  <div class="prompt" id="prompt">¿Qué nota aparece en el pentagrama?</div>
+ <div class="staffbox"><svg id="staff" viewBox="0 0 300 250" role="img" aria-label="Pentagrama interactivo"></svg></div>
  <div class="answers" id="answers"></div>
  <div class="feedback" id="feedback" aria-live="polite">Escuchá la nota y seleccioná su nombre.</div>
  <div class="controls">
@@ -56,9 +56,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
  <div class="field"><label for="clef">Clave</label><select id="clef"><option value="treble" selected>Sol (clave de sol)</option><option value="bass">Fa (clave de fa)</option><option value="alto">Do (clave de do / contralto)</option></select></div>
  <div class="field"><label for="mode">Sentido del ejercicio</label><select id="mode"><option value="read" selected>Del pentagrama al nombre</option><option value="place">Del nombre al pentagrama</option></select></div>
  <div class="field"><label for="range">Extensión del ejercicio</label><select id="range"><option value="staff" selected>Dentro del pentagrama</option><option value="extended">Pentagrama y espacios adicionales</option></select></div>
- <div class="field"><label for="sound">Instrumento</label><select id="sound"><option value="piano" selected>Piano</option><option value="cello">Cello</option><option value="strings">Violín / viola</option><option value="flute">Flauta</option></select></div>
+ 
 </div>
-<div class="note-help">Los instrumentos se generan mediante síntesis de sonido; sus timbres son aproximaciones electrónicas, no grabaciones de instrumentos reales. Las estadísticas corresponden a la sesión actual.</div>
+<div class="note-help">El sonido de piano se genera mediante síntesis electrónica. Las estadísticas corresponden a la sesión actual.</div>
 </section>
 <footer>Entrenador de lectura musical · Aplicación web</footer>
 </main>
@@ -96,7 +96,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
  }
  function playNote(n){
   if(!initAudio())return;
-  const f=440*Math.pow(2,(n.semi-57)/12),now=audio.currentTime,kind=$('sound').value;
+  const f=440*Math.pow(2,(n.semi-57)/12),now=audio.currentTime,kind='piano';
   const master=audio.createGain();master.gain.setValueAtTime(0.0001,now);
   const duration=kind==='piano'?.95:1.35;
   master.gain.exponentialRampToValueAtTime(kind==='flute'?.12:.18,now+.025);
@@ -119,48 +119,42 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
   const svg=$('staff');svg.innerHTML='';hitZones=[];
   const ns='http://www.w3.org/2000/svg';
   const add=(tag,attrs,text)=>{let e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;svg.appendChild(e);return e;};
-  // Pentagrama compacto en anchura y ampliado en altura: una sola nota, con
-  // 30 unidades entre líneas y 15 entre posiciones diatónicas consecutivas.
-  const x1=60,x2=240,noteX=150,baseY=170,spacing=15;
-  [50,80,110,140,170].forEach(y=>add('line',{x1,y1:y,x2,y2:y,stroke:'#26354b','stroke-width':1.8}));
-  add('text',{x:5,y:164,'font-size':105,fill:'#26354b','font-family':'serif'},clefGlyph[$('clef').value]);
+  // Líneas más cortas y mayor separación vertical entre posiciones.
+  const x1=105,x2=195,noteX=150,baseY=190,spacing=18;
+  [46,82,118,154,190].forEach(y=>add('line',{x1,y1:y,x2,y2:y,stroke:'#26354b','stroke-width':2}));
+  add('text',{x:32,y:184,'font-size':105,fill:'#26354b','font-family':'serif'},clefGlyph[$('clef').value]);
   const min=$('range').value==='staff'?0:-2,max=$('range').value==='staff'?8:10;
   const yFor=step=>baseY-step*spacing;
   function drawNote(step,color='#18243a'){
    const y=yFor(step);
-   if(step<=-2||step>=10)add('line',{x1:noteX-24,y1:y,x2:noteX+24,y2:y,stroke:'#26354b','stroke-width':1.8});
-   add('ellipse',{cx:noteX,cy:y,rx:12,ry:8.5,fill:color,transform:`rotate(-18 ${noteX} ${y})`});
-   if(step<4)add('line',{x1:noteX+10,y1:y,x2:noteX+10,y2:y-52,stroke:color,'stroke-width':2.5});
-   else add('line',{x1:noteX-10,y1:y,x2:noteX-10,y2:y+52,stroke:color,'stroke-width':2.5});
+   if(step<=-2||step>=10)add('line',{x1:noteX-24,y1:y,x2:noteX+24,y2:y,stroke:'#26354b','stroke-width':2});
+   add('ellipse',{cx:noteX,cy:y,rx:13,ry:9,fill:color,transform:`rotate(-18 ${noteX} ${y})`});
+   if(step<4)add('line',{x1:noteX+11,y1:y,x2:noteX+11,y2:y-52,stroke:color,'stroke-width':2.5});
+   else add('line',{x1:noteX-11,y1:y,x2:noteX-11,y2:y+52,stroke:color,'stroke-width':2.5});
   }
   if(note)drawNote(note.step);
   if(chosenStep!==null && !note)drawNote(chosenStep,'#315cba');
-
   if(interactive){
-   const hover=add('rect',{id:'hoverBand',x:48,y:yFor(max)-spacing/2,width:204,height:spacing,rx:5,fill:'#315cba','fill-opacity':0,'pointer-events':'none'});
-   const hint=add('text',{x:150,y:214,'text-anchor':'middle','font-size':9,fill:'#64748b','pointer-events':'none'},'Tocá o hacé clic a la altura de la nota');
+   add('text',{x:150,y:238,'text-anchor':'middle','font-size':10,fill:'#64748b','pointer-events':'none'},'Tocá o hacé clic a la altura de la nota');
    const getStep=event=>{
     const rect=svg.getBoundingClientRect();
-    const vbY=(event.clientY-rect.top)*(220/rect.height);
+    const vbY=(event.clientY-rect.top)*(250/rect.height);
     return Math.max(min,Math.min(max,Math.round((baseY-vbY)/spacing)));
    };
-   const updateHover=event=>{
+   const band=add('rect',{id:'hoverBand',x:x1-22,y:yFor(max)-spacing/2,width:(x2-x1)+44,height:spacing,rx:5,fill:'#315cba','fill-opacity':0,'pointer-events':'none'});
+   // Área activa continua a lo largo de todo el pentagrama, no solo en el centro.
+   const active=add('rect',{x:x1-22,y:yFor(max)-spacing/2,width:(x2-x1)+44,height:(max-min+1)*spacing,fill:'transparent',stroke:'transparent','pointer-events':'all'});
+   active.style.cursor='crosshair';
+   active.addEventListener('pointermove',event=>{
     if(event.pointerType!=='mouse'||answered)return;
-    const step=getStep(event),band=svg.querySelector('#hoverBand');
+    const step=getStep(event);
     band.setAttribute('y',yFor(step)-spacing/2);
-    band.setAttribute('fill-opacity','.16');
-   };
-   svg.addEventListener('pointermove',updateHover);
-   svg.addEventListener('pointerleave',()=>{
-    const band=svg.querySelector('#hoverBand');
-    if(band)band.setAttribute('fill-opacity','0');
+    band.setAttribute('fill-opacity','.17');
    });
-   svg.addEventListener('pointerdown',event=>{
+   active.addEventListener('pointerleave',()=>band.setAttribute('fill-opacity','0'));
+   active.addEventListener('pointerdown',event=>{
     if(answered)return;
     if(event.pointerType==='mouse'&&event.button!==0)return;
-    const rect=svg.getBoundingClientRect();
-    const vbX=(event.clientX-rect.left)*(300/rect.width);
-    if(vbX<48||vbX>252)return;
     event.preventDefault();
     answerPosition(getStep(event));
    });
@@ -211,8 +205,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
   $('subtitle').textContent=({treble:'Clave de sol',bass:'Clave de fa',alto:'Clave de do'})[$('clef').value]+' · '+($('mode').value==='read'?'Lectura visual y auditiva':'Ubicación en el pentagrama');
   if(started&&!answered)newQuestion();
  }));
- $('sound').addEventListener('change',()=>{$('instrumentBadge').textContent=$('sound').selectedOptions[0].text.toUpperCase();});
- $('instrumentBadge').textContent=$('sound').selectedOptions[0].text.toUpperCase();
  if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
  window.addEventListener('pagehide',()=>ticker&&clearInterval(ticker));
 })();
