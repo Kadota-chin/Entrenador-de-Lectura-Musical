@@ -12,7 +12,7 @@
 main{max-width:800px;margin:28px auto;padding:0 16px 40px}.app{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 12px 36px #17243a12}
 header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:18px}h1{font-size:clamp(23px,4vw,31px);line-height:1.15;margin:0 0 6px}.sub,.muted{color:var(--muted);font-size:14px}.pill{background:#e9efff;color:#244b9b;border-radius:99px;padding:6px 11px;font-size:12px;font-weight:700;white-space:nowrap}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:18px 0}.stat{background:var(--soft);padding:12px;border-radius:13px;min-width:0}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:clamp(19px,3vw,25px);font-variant-numeric:tabular-nums}
-.staffbox{border:1px solid var(--line);border-radius:16px;padding:12px 10px 5px;margin:12px 0 14px;background:#fff;overflow:hidden}.staffbox svg{width:100%;height:auto;display:block;touch-action:manipulation}.prompt{text-align:center;font-weight:700;margin:16px 0 10px;min-height:28px}
+.staffbox{border:1px solid var(--line);border-radius:16px;padding:8px 10px;margin:12px 0 14px;background:#fff;overflow:hidden}.staffbox svg{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none}.prompt{text-align:center;font-weight:700;margin:16px 0 10px;min-height:28px}
 .answers{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.answers button{padding:13px 6px;font-size:17px;font-weight:700}
 button,select{font:inherit}button{border:1px solid #cbd5e1;background:#fff;color:var(--ink);border-radius:12px;padding:10px 14px;cursor:pointer;transition:.12s}button:hover:not(:disabled){border-color:var(--accent);background:#f5f8ff}button:disabled{opacity:.55;cursor:default}.answers button:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #9bb8ff;outline-offset:2px}
 .primary{background:var(--accent);border-color:var(--accent);color:white;font-weight:700}.primary:hover:not(:disabled){background:#244b9b;color:white}.secondary{background:var(--soft)}
@@ -43,7 +43,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
  <button class="primary" id="startBtn">Comenzar sesión</button>
 </div>
 <div id="game" class="hidden">
- <div class="staffbox"><svg id="staff" viewBox="0 0 360 190" role="img" aria-label="Pentagrama interactivo"></svg></div>
+ <div class="staffbox"><svg id="staff" viewBox="0 0 300 220" role="img" aria-label="Pentagrama interactivo"></svg></div>
  <div class="prompt" id="prompt">¿Qué nota aparece en el pentagrama?</div>
  <div class="answers" id="answers"></div>
  <div class="feedback" id="feedback" aria-live="polite">Escuchá la nota y seleccioná su nombre.</div>
@@ -119,29 +119,51 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
   const svg=$('staff');svg.innerHTML='';hitZones=[];
   const ns='http://www.w3.org/2000/svg';
   const add=(tag,attrs,text)=>{let e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;svg.appendChild(e);return e;};
-  [90,105,120,135,150].forEach(y=>add('line',{x1:62,y1:y,x2:335,y2:y,stroke:'#26354b','stroke-width':1.5}));
-  add('text',{x:7,y:145,'font-size':76,fill:'#26354b','font-family':'serif'},clefGlyph[$('clef').value]);
-  const x=225;
+  // Pentagrama compacto en anchura y ampliado en altura: una sola nota, con
+  // 30 unidades entre líneas y 15 entre posiciones diatónicas consecutivas.
+  const x1=60,x2=240,noteX=150,baseY=170,spacing=15;
+  [50,80,110,140,170].forEach(y=>add('line',{x1,y1:y,x2,y2:y,stroke:'#26354b','stroke-width':1.8}));
+  add('text',{x:5,y:164,'font-size':105,fill:'#26354b','font-family':'serif'},clefGlyph[$('clef').value]);
   const min=$('range').value==='staff'?0:-2,max=$('range').value==='staff'?8:10;
+  const yFor=step=>baseY-step*spacing;
   function drawNote(step,color='#18243a'){
-   const y=150-step*7.5;
-   if(step<=-2||step>=10)add('line',{x1:x-20,y1:y,x2:x+20,y2:y,stroke:'#26354b','stroke-width':1.5});
-   add('ellipse',{cx:x,cy:y,rx:10,ry:7,fill:color,transform:`rotate(-18 ${x} ${y})`});
-   if(step<4)add('line',{x1:x+9,y1:y,x2:x+9,y2:y-43,stroke:color,'stroke-width':2});
-   else add('line',{x1:x-9,y1:y,x2:x-9,y2:y+43,stroke:color,'stroke-width':2});
+   const y=yFor(step);
+   if(step<=-2||step>=10)add('line',{x1:noteX-24,y1:y,x2:noteX+24,y2:y,stroke:'#26354b','stroke-width':1.8});
+   add('ellipse',{cx:noteX,cy:y,rx:12,ry:8.5,fill:color,transform:`rotate(-18 ${noteX} ${y})`});
+   if(step<4)add('line',{x1:noteX+10,y1:y,x2:noteX+10,y2:y-52,stroke:color,'stroke-width':2.5});
+   else add('line',{x1:noteX-10,y1:y,x2:noteX-10,y2:y+52,stroke:color,'stroke-width':2.5});
   }
   if(note)drawNote(note.step);
   if(chosenStep!==null && !note)drawNote(chosenStep,'#315cba');
+
   if(interactive){
-   // Zonas transparentes: el usuario elige una altura haciendo clic o tocando el pentagrama.
-   for(let s=min;s<=max;s++){
-    const y=150-s*7.5;
-    const zone=add('rect',{x:190,y:y-7,width:70,height:14,fill:'transparent',stroke:'transparent','data-step':s,tabindex:0,role:'button','aria-label':'Posición '+(s-min+1)});
-    zone.style.cursor='pointer';
-    zone.addEventListener('click',()=>answerPosition(s));
-    zone.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();answerPosition(s);}});
-    hitZones.push(zone);
-   }
+   const hover=add('rect',{id:'hoverBand',x:48,y:yFor(max)-spacing/2,width:204,height:spacing,rx:5,fill:'#315cba','fill-opacity':0,'pointer-events':'none'});
+   const hint=add('text',{x:150,y:214,'text-anchor':'middle','font-size':9,fill:'#64748b','pointer-events':'none'},'Tocá o hacé clic a la altura de la nota');
+   const getStep=event=>{
+    const rect=svg.getBoundingClientRect();
+    const vbY=(event.clientY-rect.top)*(220/rect.height);
+    return Math.max(min,Math.min(max,Math.round((baseY-vbY)/spacing)));
+   };
+   const updateHover=event=>{
+    if(event.pointerType!=='mouse'||answered)return;
+    const step=getStep(event),band=svg.querySelector('#hoverBand');
+    band.setAttribute('y',yFor(step)-spacing/2);
+    band.setAttribute('fill-opacity','.16');
+   };
+   svg.addEventListener('pointermove',updateHover);
+   svg.addEventListener('pointerleave',()=>{
+    const band=svg.querySelector('#hoverBand');
+    if(band)band.setAttribute('fill-opacity','0');
+   });
+   svg.addEventListener('pointerdown',event=>{
+    if(answered)return;
+    if(event.pointerType==='mouse'&&event.button!==0)return;
+    const rect=svg.getBoundingClientRect();
+    const vbX=(event.clientX-rect.left)*(300/rect.width);
+    if(vbX<48||vbX>252)return;
+    event.preventDefault();
+    answerPosition(getStep(event));
+   });
   }
  }
  function newQuestion(){
