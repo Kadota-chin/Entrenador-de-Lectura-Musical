@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#18243a">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Entrenador de lectura musical</title>
+<style>
+:root{color-scheme:light;--ink:#18243a;--muted:#64748b;--line:#dbe2ea;--paper:#fff;--soft:#f1f5f9;--accent:#315cba;--good:#16834a;--bad:#bd3434}
+*{box-sizing:border-box}body{margin:0;background:#eef2f7;color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:28px auto;padding:0 16px 40px}.app{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 12px 36px #17243a12}
+header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:18px}h1{font-size:clamp(23px,4vw,31px);line-height:1.15;margin:0 0 6px}.sub,.muted{color:var(--muted);font-size:14px}.pill{background:#e9efff;color:#244b9b;border-radius:99px;padding:6px 11px;font-size:12px;font-weight:700;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:18px 0}.stat{background:var(--soft);padding:12px;border-radius:13px;min-width:0}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:clamp(19px,3vw,25px);font-variant-numeric:tabular-nums}
+.staffbox{border:1px solid var(--line);border-radius:16px;padding:12px 10px 5px;margin:12px 0 14px;background:#fff}.staffbox svg{width:100%;height:auto;display:block}.prompt{text-align:center;font-weight:700;margin:16px 0 10px}
+.answers{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.answers button{padding:13px 6px;font-size:17px;font-weight:700}
+button,select{font:inherit}button{border:1px solid #cbd5e1;background:#fff;color:var(--ink);border-radius:12px;padding:10px 14px;cursor:pointer;transition:.12s}button:hover:not(:disabled){border-color:var(--accent);background:#f5f8ff}button:disabled{opacity:.55;cursor:default}.answers button:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #9bb8ff;outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:white;font-weight:700}.primary:hover:not(:disabled){background:#244b9b;color:white}.secondary{background:var(--soft)}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.controls button{flex:1}
+.feedback{margin-top:13px;padding:12px 14px;border-radius:12px;background:var(--soft);min-height:48px}.feedback.good{background:#eaf7ef;color:#126438}.feedback.bad{background:#fff0f0;color:#9e2525}
+.settings{border-top:1px solid var(--line);margin-top:20px;padding-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}.field select{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:white;color:var(--ink)}
+.note-help{font-size:12px;color:var(--muted);margin-top:12px}.hidden{display:none!important}.startbox{text-align:center;padding:22px 8px}.startbox p{color:var(--muted);max-width:490px;margin:8px auto 18px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
+@media(max-width:520px){main{margin:12px auto}.app{padding:16px}.stats{grid-template-columns:repeat(2,1fr)}.answers{grid-template-columns:repeat(4,1fr)}.settings{grid-template-columns:1fr}header{align-items:center}}
+</style>
+</head>
+<body>
+<main>
+<section class="app">
+<header>
+ <div><h1>Entrenador de lectura musical</h1><div class="sub">Clave de sol · Lectura visual y entrenamiento auditivo</div></div>
+ <span class="pill">PIANO · 440 Hz</span>
+</header>
+<div class="stats">
+ <div class="stat"><span>Tiempo de sesión</span><strong id="elapsed">00:00</strong></div>
+ <div class="stat"><span>Tiempo última nota</span><strong id="lastTime">—</strong></div>
+ <div class="stat"><span>Promedio por nota</span><strong id="average">—</strong></div>
+ <div class="stat"><span>Aciertos</span><strong id="score">0 / 0</strong></div>
+</div>
+<div id="startPanel" class="startbox">
+ <h2>¿Listo para practicar?</h2>
+ <p>Al comenzar escucharás cada nota. Al elegir una respuesta, sonará la altura que seleccionaste; si te equivocás, después escucharás la nota correcta para compararlas.</p>
+ <button class="primary" id="startBtn">Comenzar sesión</button>
+</div>
+<div id="game" class="hidden">
+ <div class="staffbox"><svg id="staff" viewBox="0 0 360 190" role="img" aria-label="Nota musical en pentagrama con clave de sol"></svg></div>
+ <div class="prompt">¿Qué nota aparece en el pentagrama?</div>
+ <div class="answers" id="answers"></div>
+ <div class="feedback" id="feedback" aria-live="polite">Escuchá la nota y seleccioná su nombre.</div>
+ <div class="controls">
+  <button class="secondary" id="replayBtn">▶ Escuchar nota</button>
+  <button class="primary" id="nextBtn" disabled>Siguiente nota →</button>
+ </div>
+</div>
+<div class="settings">
+ <div class="field"><label for="range">Extensión del ejercicio</label><select id="range"><option value="middle">Notas centrales (Mi4–Re5)</option><option value="staff" selected>Dentro del pentagrama (Mi4–Fa5)</option><option value="wide">Extensión ampliada (Do4–La5)</option></select></div>
+ <div class="field"><label for="sound">Timbre</label><select id="sound"><option value="piano" selected>Piano sintetizado</option><option value="pure">Sonido puro</option></select></div>
+</div>
+<div class="note-help">Las estadísticas se calculan durante esta sesión. El cronómetro empieza al comenzar y cada tiempo de respuesta se mide desde que aparece la nota. En el primer uso, el navegador puede pedir permiso para reproducir audio.</div>
+</section>
+<footer>Entrenador local · No requiere cuenta ni conexión a internet.</footer>
+</main>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ const noteNames = ['Do','Re','Mi','Fa','Sol','La','Si'];
+ // Diatonic positions: C4=0 ... A5=16. Staff bottom line E4=4.
+ const semitones = [0,2,4,5,7,9,11];
+ const all = Array.from({length:13},(_,i)=>({step:i,name:noteNames[i%7],octave:4+Math.floor(i/7),semi:12*Math.floor(i/7)+semitones[i%7]}));
+ const freq = n => 440*Math.pow(2,(n.semi-9)/12); // A4 = 440 Hz
+ let target=null, started=false, answered=false, audio=null, sessionStart=0, questionStart=0, ticker=null;
+ let total=0,correct=0,streak=0,elapsedTimes=[],lastMs=null;
+ function pool(){const r=$('range').value;return r==='middle'?all.slice(2,9):r==='staff'?all.slice(2,11):all;}
+ function fmt(ms){let s=Math.floor(ms/1000),m=Math.floor(s/60);s%=60;return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+ function fmtSec(ms){return (ms/1000).toFixed(1)+' s'}
+ function stats(){
+  $('elapsed').textContent=fmt(performance.now()-sessionStart);
+  $('lastTime').textContent=lastMs===null?'—':fmtSec(lastMs);
+  $('average').textContent=elapsedTimes.length?fmtSec(elapsedTimes.reduce((a,b)=>a+b,0)/elapsedTimes.length):'—';
+  $('score').textContent=correct+' / '+total;
+ }
+ function initAudio(){if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){alert('Este navegador no admite audio Web.');return false;}audio=new AC();}if(audio.state==='suspended')audio.resume();return true;}
+ function playNote(n){
+  if(!initAudio())return;
+  const f=freq(n),now=audio.currentTime;
+  const master=audio.createGain();master.gain.setValueAtTime(0.0001,now);master.gain.exponentialRampToValueAtTime(0.20,now+0.018);master.gain.exponentialRampToValueAtTime(0.0001,now+0.95);master.connect(audio.destination);
+  if($('sound').value==='pure'){const o=audio.createOscillator();o.type='sine';o.frequency.value=f;o.connect(master);o.start(now);o.stop(now+1);}
+  else{
+   // Harmonic partials with a short percussive envelope: piano-like synthesized tone.
+   [1,2,3,4].forEach((h,i)=>{const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f*h;g.gain.value=[1,.34,.13,.045][i];o.connect(g);g.connect(master);o.start(now);o.stop(now+1);});
+  }
+ }
+ function drawStaff(n){
+  const svg=$('staff');svg.innerHTML='';
+  const ns='http://www.w3.org/2000/svg';
+  const add=(tag,attrs,text)=>{let e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text)e.textContent=text;svg.appendChild(e);return e};
+  // E4 bottom line y=150, each diatonic step moves 7.5px upward.
+  [90,105,120,135,150].forEach(y=>add('line',{x1:62,y1:y,x2:330,y2:y,stroke:'#26354b','stroke-width':1.5}));
+  add('text',{x:7,y:145,'font-size':78,fill:'#26354b','font-family':'serif'},'𝄞');
+  const y=150-(n.step-2)*7.5, x=218;
+  if(n.step<=0 || n.step>=12){ // ledger lines for C4 and A5
+    [0,12].forEach(s=>{if((s===0&&n.step<=s)||(s===12&&n.step>=s)){let yy=150-(s-2)*7.5;add('line',{x1:x-20,y1:yy,x2:x+20,y2:yy,stroke:'#26354b','stroke-width':1.5});}});
+  }
+  add('ellipse',{cx:x,cy:y,rx:10,ry:7,fill:'#18243a',transform:`rotate(-18 ${x} ${y})`});
+  if(n.step<6){add('line',{x1:x+9,y1:y,x2:x+9,y2:y-43,stroke:'#18243a','stroke-width':2});}
+  else{add('line',{x1:x-9,y1:y,x2:x-9,y2:y+43,stroke:'#18243a','stroke-width':2});}
+ }
+ function newQuestion(){
+  const p=pool();target=p[Math.floor(Math.random()*p.length)];answered=false;questionStart=performance.now();drawStaff(target);
+  $('feedback').className='feedback';$('feedback').textContent='Escuchá la nota y seleccioná su nombre.';
+  $('nextBtn').disabled=true;$('answers').innerHTML='';
+  noteNames.forEach(name=>{const b=document.createElement('button');b.textContent=name;b.addEventListener('click',()=>answer(name,b));$('answers').appendChild(b);});
+  playNote(target);
+ }
+ function answer(name,button){
+  if(answered)return;answered=true;lastMs=performance.now()-questionStart;elapsedTimes.push(lastMs);total++;
+  const ok=name===target.name;if(ok){correct++;streak++;}else{streak=0;}
+  [...$('answers').children].forEach(b=>{b.disabled=true;if(b.textContent===target.name)b.style.borderColor='#16834a';if(b===button&&!ok)b.style.borderColor='#bd3434';});
+  $('feedback').className='feedback '+(ok?'good':'bad');
+  $('feedback').textContent=ok?`¡Correcto! ${target.name}${target.octave}. Tiempo: ${fmtSec(lastMs)}.`:`Elegiste ${name}. La nota correcta es ${target.name}${target.octave}. Escuchá ahora la nota correcta y compará.`;
+  // First play selected option, then if wrong play the target for comparison.
+  const chosen=all.find(n=>n.name===name && n.octave===target.octave) || all.find(n=>n.name===name);
+  playNote(chosen);
+  if(!ok)setTimeout(()=>playNote(target),850);
+  $('nextBtn').disabled=false;stats();
+ }
+ $('startBtn').addEventListener('click',()=>{
+  if(!initAudio())return;started=true;sessionStart=performance.now();$('startPanel').classList.add('hidden');$('game').classList.remove('hidden');
+  ticker=setInterval(stats,200);newQuestion();
+ });
+ $('nextBtn').addEventListener('click',newQuestion);
+ $('replayBtn').addEventListener('click',()=>target&&playNote(target));
+ $('range').addEventListener('change',()=>{if(started&&!answered)newQuestion();});
+ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+ window.addEventListener('pagehide',()=>ticker&&clearInterval(ticker));
+})();
+</script>
+</body>
+</html>
